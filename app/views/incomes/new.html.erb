@@ -1,0 +1,38 @@
+<h1>Record New Income</h1>
+
+<%= form_with url: incomes_path, method: :post, local: true do |form| %>
+  <div style="margin-bottom: 1em;">
+    <%= form.label :date, "Date Received" %><br>
+    <%= form.date_field :date, required: true %>
+  </div>
+
+  <div style="margin-bottom: 1em;">
+    <%= form.label :source, "Source (e.g., Acme Corp)" %><br>
+    <%= form.text_field :source, required: true %>
+  </div>
+
+  <div style="margin-bottom: 1em;">
+    <%= form.label :type, "Income Type" %><br>
+    <%= form.select :type, IncomeReceived::INCOME_TYPES, prompt: "Select a Type", required: true %>
+  </div>
+
+  <div style="margin-bottom: 1em;">
+    <%= form.label :gross_amount, "Gross Amount ($)" %><br>
+    <%= form.number_field :gross_amount, step: 0.01, required: true %>
+  </div>
+
+  <div style="margin-bottom: 1em;">
+    <%= form.label :federal_withholding, "Federal Withholding ($)" %><br>
+    <%= form.number_field :federal_withholding, step: 0.01, required: true %>
+  </div>
+
+  <div style="margin-bottom: 1em;">
+    <%= form.label :state_withholding, "State Withholding ($)" %><br>
+    <%= form.number_field :state_withholding, step: 0.01, required: true %>
+  </div>
+
+  <div>
+    <%= form.submit "Record Income" %>
+    <%= link_to "Cancel", incomes_path %>
+  </div>
+<% end %>

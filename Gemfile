@@ -54,6 +54,9 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Pin minitest to version 5.x due to Rails 7.2 incompatibility with Minitest 6.0
+  gem "minitest", "< 6.0"
 end
 
 gem "rails_event_store"
