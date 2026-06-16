@@ -60,3 +60,4 @@ group :test do
 end
 
 gem "rails_event_store"
+gem "csv"

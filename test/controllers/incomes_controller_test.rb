@@ -6,6 +6,13 @@ class IncomesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "should get index as csv" do
+    get incomes_url(format: :csv)
+    assert_response :success
+    assert_equal "text/csv", @response.media_type
+    assert_match "Date,Source,Type,Gross Amount,Federal Withholding,State Withholding,Event ID", @response.body
+  end
+
   test "should get new" do
     get new_income_url
     assert_response :success
