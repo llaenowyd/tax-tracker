@@ -44,7 +44,7 @@ class IncomesController < ApplicationController
   def generate_csv(events)
     require 'csv'
     CSV.generate(headers: true) do |csv|
-      csv << ["Date", "Source", "Type", "Gross Amount", "Federal Withholding", "State Withholding", "Event ID"]
+      csv << ["Date", "Source", "Type", "Gross Amount", "Federal Withholding", "State Withholding"]
       events.reverse_each do |event|
         csv << [
           event.data[:date],
@@ -52,8 +52,7 @@ class IncomesController < ApplicationController
           event.data[:type],
           event.data[:gross_amount],
           event.data[:federal_withholding],
-          event.data[:state_withholding],
-          event.event_id
+          event.data[:state_withholding]
         ]
       end
     end
