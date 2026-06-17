@@ -2,6 +2,10 @@
 
 <%= link_to "Record New Income", new_income_path, style: "display: inline-block; margin-bottom: 1em; padding: 0.5em 1em; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px;" %>
 <%= link_to "Export as CSV", incomes_path(format: :csv), style: "display: inline-block; margin-bottom: 1em; margin-left: 1em; padding: 0.5em 1em; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px;" %>
+<%= form_with url: import_incomes_path, multipart: true do |f| %>
+  <%= f.file_field :file, accept: "text/csv" %>
+  <%= f.submit "Restore from CSV" %>
+<% end %>
 
 <% if @events.any? %>
   <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
@@ -10,9 +14,9 @@
         <th>Date</th>
         <th>Source</th>
         <th>Type</th>
-        <th>Gross Amount</th>
-        <th>Federal Withholding</th>
-        <th>State Withholding</th>
+        <th style="text-align: right;">Gross Amount</th>
+        <th style="text-align: right;">Federal Withholding</th>
+        <th style="text-align: right;">State Withholding</th>
         <th>Event ID</th>
       </tr>
     </thead>
@@ -22,9 +26,9 @@
           <td><%= event.data[:date] %></td>
           <td><%= event.data[:source] %></td>
           <td><%= event.data[:type] %></td>
-          <td><%= number_to_currency(event.data[:gross_amount]) %></td>
-          <td><%= number_to_currency(event.data[:federal_withholding]) %></td>
-          <td><%= number_to_currency(event.data[:state_withholding]) %></td>
+          <td style="text-align: right;"><%= number_to_currency(event.data[:gross_amount], unit: "") %></td>
+          <td style="text-align: right;"><%= number_to_currency(event.data[:federal_withholding], unit: "") %></td>
+          <td style="text-align: right;"><%= number_to_currency(event.data[:state_withholding], unit: "") %></td>
           <td><small><%= event.event_id %></small></td>
         </tr>
       <% end %>

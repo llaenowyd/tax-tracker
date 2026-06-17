@@ -23,12 +23,12 @@
 
   <div style="margin-bottom: 1em;">
     <%= form.label :federal_withholding, "Federal Withholding ($)" %><br>
-    <%= form.number_field :federal_withholding, step: 0.01, required: true %>
+    <%= form.number_field :federal_withholding, step: 0.01, required: true, value: "0.00" %>
   </div>
 
   <div style="margin-bottom: 1em;">
     <%= form.label :state_withholding, "State Withholding ($)" %><br>
-    <%= form.number_field :state_withholding, step: 0.01, required: true %>
+    <%= form.number_field :state_withholding, step: 0.01, required: true, value: "0.00" %>
   </div>
 
   <div>

@@ -5,7 +5,8 @@ class IncomeReceived < RailsEventStore::Event
     "Ordinary Dividend",
     "Qualified Dividend",
     "IRA Distribution",
-    "Capital Gain"
+    "Capital Gain",
+    "Interest"
   ].freeze
 
   def initialize(event_id: SecureRandom.uuid, metadata: nil, data: {})
