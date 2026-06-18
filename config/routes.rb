@@ -15,5 +15,6 @@ Rails.application.routes.draw do
     end
   end
 
-  root "incomes#index"
+  resource :dashboard, only: [:show], controller: "dashboard"
+  root "dashboard#show"
 end

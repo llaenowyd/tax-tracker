@@ -1,0 +1,122 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Tax Dashboard (<%= @year %>)</h1>
+    <p class="subtitle">Overview of income and taxes paid for the current tax year.</p>
+  </div>
+
+  <% ytd = @metrics["YTD"] %>
+  <% ytd_total_tax = ytd[:total_federal_tax] + ytd[:total_state_tax] %>
+  <% ytd_effective_rate = ytd[:total_income] > 0 ? (ytd_total_tax / ytd[:total_income] * 100) : 0.0 %>
+
+  <!-- YTD Summary Cards -->
+  <div class="summary-cards">
+    <div class="card card-income">
+      <div class="card-title">YTD Gross Income</div>
+      <div class="card-value"><%= number_to_currency(ytd[:total_income]) %></div>
+      <div class="card-footer">Total of all income categories</div>
+    </div>
+
+    <div class="card card-tax-fed">
+      <div class="card-title">YTD Federal Tax Paid</div>
+      <div class="card-value"><%= number_to_currency(ytd[:total_federal_tax]) %></div>
+      <div class="card-footer">Federal withholdings / payments</div>
+    </div>
+
+    <div class="card card-tax-state">
+      <div class="card-title">YTD State Tax Paid</div>
+      <div class="card-value"><%= number_to_currency(ytd[:total_state_tax]) %></div>
+      <div class="card-footer">State withholdings / payments</div>
+    </div>
+
+    <div class="card card-tax-total">
+      <div class="card-title">YTD Total Tax Paid</div>
+      <div class="card-value"><%= number_to_currency(ytd_total_tax) %></div>
+      <div class="card-footer">
+        Effective rate: <strong><%= number_to_percentage(ytd_effective_rate, precision: 1) %></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparative Period Metrics Table -->
+  <div class="metrics-section">
+    <h2>Quarterly & YTD Breakdown</h2>
+    <div class="table-responsive">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th class="text-right">Q1</th>
+            <th class="text-right">Q2</th>
+            <th class="text-right">Q3</th>
+            <th class="text-right">Q4</th>
+            <th class="text-right highlight-col">YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- High-Level Totals -->
+          <tr class="section-row-header">
+            <td colspan="6">Overview</td>
+          </tr>
+          <tr>
+            <td class="indent-cell font-semibold">Total Gross Income</td>
+            <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+              <td class="text-right <%= 'highlight-col font-semibold' if period == 'YTD' %>">
+                <%= number_to_currency(@metrics[period][:total_income]) %>
+              </td>
+            <% end %>
+          </tr>
+          <tr>
+            <td class="indent-cell text-muted">Federal Tax Paid</td>
+            <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+              <td class="text-right <%= 'highlight-col' if period == 'YTD' %>">
+                <%= number_to_currency(@metrics[period][:total_federal_tax]) %>
+              </td>
+            <% end %>
+          </tr>
+          <tr>
+            <td class="indent-cell text-muted">State Tax Paid</td>
+            <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+              <td class="text-right <%= 'highlight-col' if period == 'YTD' %>">
+                <%= number_to_currency(@metrics[period][:total_state_tax]) %>
+              </td>
+            <% end %>
+          </tr>
+          <tr class="subtotal-row">
+            <td class="indent-cell font-semibold">Total Tax Paid</td>
+            <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+              <% total_tax = @metrics[period][:total_federal_tax] + @metrics[period][:total_state_tax] %>
+              <td class="text-right font-semibold <%= 'highlight-col' if period == 'YTD' %>">
+                <%= number_to_currency(total_tax) %>
+              </td>
+            <% end %>
+          </tr>
+          <tr class="subtotal-row">
+            <td class="indent-cell text-muted">Effective Tax Rate</td>
+            <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+              <% total_tax = @metrics[period][:total_federal_tax] + @metrics[period][:total_state_tax] %>
+              <% rate = @metrics[period][:total_income] > 0 ? (total_tax / @metrics[period][:total_income] * 100) : 0.0 %>
+              <td class="text-right text-muted <%= 'highlight-col' if period == 'YTD' %>">
+                <%= number_to_percentage(rate, precision: 1) %>
+              </td>
+            <% end %>
+          </tr>
+
+          <!-- Income by Type -->
+          <tr class="section-row-header">
+            <td colspan="6">Income by Category</td>
+          </tr>
+          <% IncomeReceived::INCOME_TYPES.each do |type| %>
+            <tr>
+              <td class="indent-cell"><%= type %></td>
+              <% ["Q1", "Q2", "Q3", "Q4", "YTD"].each do |period| %>
+                <td class="text-right <%= 'highlight-col' if period == 'YTD' %>">
+                  <%= number_to_currency(@metrics[period][:income_by_type][type]) %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
