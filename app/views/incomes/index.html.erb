@@ -1,39 +1,54 @@
-<h1>Income Records</h1>
-
-<%= link_to "Record New Income", new_income_path, style: "display: inline-block; margin-bottom: 1em; padding: 0.5em 1em; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px;" %>
-<%= link_to "Export as CSV", incomes_path(format: :csv), style: "display: inline-block; margin-bottom: 1em; margin-left: 1em; padding: 0.5em 1em; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px;" %>
-<%= form_with url: import_incomes_path, multipart: true do |f| %>
-  <%= f.file_field :file, accept: "text/csv" %>
-  <%= f.submit "Restore from CSV" %>
-<% end %>
+<div class="dashboard-header header-actions">
+  <div>
+    <h1>Income</h1>
+    <p class="subtitle">Overview and management of your recorded income streams.</p>
+  </div>
+  <div class="action-buttons-group">
+    <%= link_to "➕ Receipt", new_income_path, class: "btn-primary" %>
+    <%= link_to "📤 Export CSV", incomes_path(format: :csv), class: "btn-success" %>
+    <%= form_with url: import_incomes_path, multipart: true, class: "inline-form" do |f| %>
+      <label class="btn-secondary file-upload-label">
+        📥 Import CSV
+        <%= f.file_field :file, accept: "text/csv", class: "hidden-file-input", onchange: "this.form.submit()" %>
+      </label>
+    <% end %>
+  </div>
+</div>
 
 <% if @events.any? %>
-  <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-    <thead>
-      <tr style="background-color: #f8f9fa;">
-        <th>Date</th>
-        <th>Source</th>
-        <th>Type</th>
-        <th style="text-align: right;">Gross Amount</th>
-        <th style="text-align: right;">Federal Withholding</th>
-        <th style="text-align: right;">State Withholding</th>
-        <th>Event ID</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @events.reverse_each do |event| %>
-        <tr>
-          <td><%= event.data[:date] %></td>
-          <td><%= event.data[:source] %></td>
-          <td><%= event.data[:type] %></td>
-          <td style="text-align: right;"><%= number_to_currency(event.data[:gross_amount], unit: "") %></td>
-          <td style="text-align: right;"><%= number_to_currency(event.data[:federal_withholding], unit: "") %></td>
-          <td style="text-align: right;"><%= number_to_currency(event.data[:state_withholding], unit: "") %></td>
-          <td><small><%= event.event_id %></small></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+  <div class="metrics-section">
+    <div class="table-responsive">
+      <table class="dashboard-table" data-controller="table-sort">
+        <thead>
+          <tr>
+            <th data-action="click->table-sort#sort" data-sort-type="date" class="sortable-header">Date <span class="sort-icon"></span></th>
+            <th data-action="click->table-sort#sort" data-sort-type="string" class="sortable-header">Source <span class="sort-icon"></span></th>
+            <th data-action="click->table-sort#sort" data-sort-type="string" class="sortable-header">Type <span class="sort-icon"></span></th>
+            <th data-action="click->table-sort#sort" data-sort-type="number" class="sortable-header text-right">Gross Amount <span class="sort-icon"></span></th>
+            <th data-action="click->table-sort#sort" data-sort-type="number" class="sortable-header text-right">Federal Withholding <span class="sort-icon"></span></th>
+            <th data-action="click->table-sort#sort" data-sort-type="number" class="sortable-header text-right">State Withholding <span class="sort-icon"></span></th>
+            <th>Event ID</th>
+          </tr>
+        </thead>
+        <tbody data-table-sort-target="tbody">
+          <% @events.reverse_each do |event| %>
+            <tr>
+              <td><%= event.data[:date] %></td>
+              <td><%= event.data[:source] %></td>
+              <td><%= event.data[:type] %></td>
+              <td class="text-right font-semibold"><%= number_to_currency(event.data[:gross_amount], unit: "") %></td>
+              <td class="text-right text-muted"><%= number_to_currency(event.data[:federal_withholding], unit: "") %></td>
+              <td class="text-right text-muted"><%= number_to_currency(event.data[:state_withholding], unit: "") %></td>
+              <td><small class="text-muted"><%= event.event_id %></small></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
 <% else %>
-  <p>No income records found.</p>
+  <div class="metrics-section" style="text-align: center; padding: 3rem 1.5rem; color: #64748b;">
+    <p style="margin: 0; font-size: 1.1rem;">No income records found.</p>
+  </div>
 <% end %>
+

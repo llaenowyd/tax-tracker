@@ -227,17 +227,30 @@ body {
 }
 
 /* UI buttons and elements */
-.btn-primary {
+.btn-primary, .btn-success, .btn-secondary {
   display: inline-block;
   padding: 0.5rem 1rem;
-  background-color: #2563eb;
-  color: #ffffff;
   text-decoration: none;
   border-radius: 6px;
   font-weight: 500;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
   border: none;
   cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.btn-primary:hover, .btn-success:hover, .btn-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-primary:active, .btn-success:active, .btn-secondary:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -245,18 +258,74 @@ body {
 }
 
 .btn-success {
-  display: inline-block;
-  padding: 0.5rem 1rem;
   background-color: #10b981;
   color: #ffffff;
-  text-decoration: none;
-  border-radius: 6px;
-  font-weight: 500;
-  transition: background-color 0.2s ease;
-  border: none;
-  cursor: pointer;
 }
 
 .btn-success:hover {
   background-color: #059669;
 }
+
+.btn-secondary {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.hidden-file-input {
+  display: none !important;
+}
+
+.file-upload-label {
+  cursor: pointer;
+}
+
+/* Actions header alignment */
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.action-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.inline-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+/* Table sorting styles */
+.sortable-header {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sortable-header:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.sort-icon {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  vertical-align: middle;
+  transition: color 0.2s ease;
+}
+
