@@ -46,17 +46,18 @@ class TaxDashboardTest < ActiveSupport::TestCase
     assert_equal 1000.0, metrics["Q1"][:income_by_type]["W2"]
     assert_equal 2000.0, metrics["Q1"][:income_by_type]["1099"]
 
-    # Q2: Ordinary Dividend (500) + Qualified Dividend (600) = 1100 gross. Fed: 110. State: 55.
-    assert_equal 1100.0, metrics["Q2"][:total_income]
-    assert_equal 110.0, metrics["Q2"][:total_federal_tax]
-    assert_equal 55.0, metrics["Q2"][:total_state_tax]
+    # Q2: Ordinary Dividend (500) = 500 gross. Fed: 50. State: 25.
+    assert_equal 500.0, metrics["Q2"][:total_income]
+    assert_equal 50.0, metrics["Q2"][:total_federal_tax]
+    assert_equal 25.0, metrics["Q2"][:total_state_tax]
     assert_equal 500.0, metrics["Q2"][:income_by_type]["Ordinary Dividend"]
-    assert_equal 600.0, metrics["Q2"][:income_by_type]["Qualified Dividend"]
+    assert_equal 0.0, metrics["Q2"][:income_by_type]["Qualified Dividend"]
 
-    # Q3: Interest (100) = 100 gross. Fed: 10. State: 5.
-    assert_equal 100.0, metrics["Q3"][:total_income]
-    assert_equal 10.0, metrics["Q3"][:total_federal_tax]
-    assert_equal 5.0, metrics["Q3"][:total_state_tax]
+    # Q3: Qualified Dividend (600) + Interest (100) = 700 gross. Fed: 70. State: 35.
+    assert_equal 700.0, metrics["Q3"][:total_income]
+    assert_equal 70.0, metrics["Q3"][:total_federal_tax]
+    assert_equal 35.0, metrics["Q3"][:total_state_tax]
+    assert_equal 600.0, metrics["Q3"][:income_by_type]["Qualified Dividend"]
     assert_equal 100.0, metrics["Q3"][:income_by_type]["Interest"]
 
     # Q4: IRA Distribution (1200) + Capital Gain (800) = 2000 gross. Fed: 200. State: 100.

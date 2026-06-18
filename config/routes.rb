@@ -16,5 +16,6 @@ Rails.application.routes.draw do
   end
 
   resource :dashboard, only: [:show], controller: "dashboard"
+  resource :estimation, only: [:show], controller: "estimations"
   root "dashboard#show"
 end

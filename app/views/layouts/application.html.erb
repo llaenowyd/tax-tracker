@@ -26,6 +26,7 @@
         <%= link_to "Dashboard", root_path, class: "nav-link #{'active' if current_page?(root_path) || (defined?(dashboard_path) && current_page?(dashboard_path))}" %>
         <%= link_to "Income", incomes_path, class: "nav-link #{'active' if current_page?(incomes_path)}" %>
         <%= link_to "Receipt", new_income_path, class: "nav-link #{'active' if current_page?(new_income_path)}" %>
+        <%= link_to "Estimation", estimation_path, class: "nav-link #{'active' if current_page?(estimation_path)}" %>
       </nav>
     </header>
 

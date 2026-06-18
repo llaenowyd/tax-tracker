@@ -1,15 +1,4 @@
 class TaxDashboard
-  # Quarter month ranges (1-indexed month numbers)
-  # Q1: Jan-Mar (1..3)
-  # Q2: Apr-Jun (4..6)
-  # Q3: Jul-Sep (7..9)
-  # Q4: Oct-Dec (10..12)
-  QUARTER_MONTHS = {
-    "Q1" => 1..3,
-    "Q2" => 4..5,
-    "Q3" => 6..8,
-    "Q4" => 9..12
-  }.freeze
 
   attr_reader :year, :events
 
@@ -31,7 +20,7 @@ class TaxDashboard
       "YTD" => calculate_period_metrics(events)
     }
 
-    QUARTER_MONTHS.each do |quarter_name, month_range|
+    TaxPeriods::QUARTER_MONTHS.each do |quarter_name, month_range|
       quarter_events = events.select { |e| month_range.cover?(e.data[:date].month) }
       result[quarter_name] = calculate_period_metrics(quarter_events)
     end
