@@ -1,0 +1,41 @@
+<%= form_with model: income_source, local: true do |form| %>
+  <% if income_source.errors.any? %>
+    <div class="form-errors">
+      <h2><%= pluralize(income_source.errors.count, "error") %> prohibited this income source from being saved:</h2>
+      <ul>
+        <% income_source.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= form.label :name, "Source Name" %>
+    <% if income_source.persisted? %>
+      <div class="static-form-control"><%= income_source.name %></div>
+    <% else %>
+      <%= form.text_field :name, required: true, class: "form-control", placeholder: "e.g. Acme Corp Salary" %>
+    <% end %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :periodicity, "Anticipated Periodicity" %>
+    <%= form.select :periodicity, IncomeSource::PERIODICITIES.map { |p| [p.titleize, p] }, { prompt: "Select Periodicity" }, { required: true, class: "form-control" } %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :start_date, "Start Date (Optional)" %>
+    <%= form.date_field :start_date, class: "form-control" %>
+  </div>
+
+  <div class="form-group">
+    <%= form.label :end_date, "End Date (Optional)" %>
+    <%= form.date_field :end_date, class: "form-control" %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "Cancel", income_sources_path, class: "btn-secondary" %>
+  </div>
+<% end %>

@@ -15,6 +15,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :income_sources, constraints: { id: /[^\/]+/ }
+
   resource :dashboard, only: [:show], controller: "dashboard"
   resource :estimation, only: [:show], controller: "estimations"
   root "dashboard#show"

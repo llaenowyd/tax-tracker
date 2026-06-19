@@ -1,0 +1,52 @@
+<div class="dashboard-header header-actions">
+  <div>
+    <h1>Income Sources</h1>
+    <p class="subtitle">Manage the periodic parameters of your income streams.</p>
+  </div>
+  <div class="action-buttons-group">
+    <%= link_to "➕ New Source", new_income_source_path, class: "btn-primary" %>
+  </div>
+</div>
+
+<% if @income_sources.any? %>
+  <div class="metrics-section">
+    <div class="table-responsive">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Periodicity</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th class="text-right" style="width: 150px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @income_sources.each do |source| %>
+            <tr>
+              <td class="font-semibold"><%= source.name %></td>
+              <td>
+                <span class="periodicity-badge periodicity-<%= source.periodicity %>">
+                  <%= source.periodicity.titleize %>
+                </span>
+              </td>
+              <td><%= source.start_date || "—" %></td>
+              <td><%= source.end_date || "—" %></td>
+              <td class="text-right">
+                <div style="display: inline-flex; gap: 0.5rem; justify-content: flex-end; width: 100%;">
+                  <%= link_to "Edit", edit_income_source_path(source), class: "btn-secondary", style: "padding: 0.25rem 0.75rem; font-size: 0.85rem;" %>
+                  <%= button_to "Delete", income_source_path(source), method: :delete, data: { confirm: "Are you sure you want to delete this income source?" }, class: "btn-secondary btn-danger-action", style: "padding: 0.25rem 0.75rem; font-size: 0.85rem;" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% else %>
+  <div class="metrics-section" style="text-align: center; padding: 3rem 1.5rem; color: #64748b;">
+    <p style="margin: 0; font-size: 1.1rem; margin-bottom: 1rem;">No income sources configured yet.</p>
+    <%= link_to "➕ Create Your First Income Source", new_income_source_path, class: "btn-primary" %>
+  </div>
+<% end %>
