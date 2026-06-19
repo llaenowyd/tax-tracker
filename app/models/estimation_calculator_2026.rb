@@ -55,7 +55,7 @@ class EstimationCalculator2026
   attr_reader :events, :filing_status, :ira_penalty, :state_ira_exclusion
 
   def initialize(events:, filing_status: "single", ira_penalty: false, state_ira_exclusion: false)
-    @events = events.select { |e| e.data[:date].year == 2026 }
+    @events = events.select { |e| e.date.year == 2026 }
     @filing_status = filing_status.to_s.downcase == "joint" ? "joint" : "single"
     @ira_penalty = ira_penalty
     @state_ira_exclusion = state_ira_exclusion
@@ -80,23 +80,23 @@ class EstimationCalculator2026
       end_month = month_range.end
       
       # Cumulative events up to the end of this quarter
-      cumulative_events = events.select { |e| e.data[:date].month <= end_month }
+      cumulative_events = events.select { |e| e.date.month <= end_month }
       
       # Calculate cumulative annualized metrics
       cumulative_metrics = calculate_period(cumulative_events, end_month)
 
       # Actual income and withholdings in this specific quarter
-      quarter_events = events.select { |e| month_range.cover?(e.data[:date].month) }
+      quarter_events = events.select { |e| month_range.cover?(e.date.month) }
       actual_income = Hash.new(0.0)
       IncomeReceived::INCOME_TYPES.each { |t| actual_income[t] = 0.0 }
       actual_fed_withheld = 0.0
       actual_state_withheld = 0.0
       
       quarter_events.each do |e|
-        type = e.data[:type]
-        gross = e.data[:gross_amount] || 0.0
-        fed = e.data[:federal_withholding] || 0.0
-        state = e.data[:state_withholding] || 0.0
+        type = e.type
+        gross = e.gross_amount || 0.0
+        fed = e.federal_withholding || 0.0
+        state = e.state_withholding || 0.0
 
         actual_income[type] += gross if actual_income.key?(type)
         actual_fed_withheld += fed
@@ -185,10 +185,10 @@ class EstimationCalculator2026
     actual_state_withheld = 0.0
 
     period_events.each do |e|
-      type = e.data[:type]
-      gross = e.data[:gross_amount] || 0.0
-      fed = e.data[:federal_withholding] || 0.0
-      state = e.data[:state_withholding] || 0.0
+      type = e.type
+      gross = e.gross_amount || 0.0
+      fed = e.federal_withholding || 0.0
+      state = e.state_withholding || 0.0
 
       actual_income[type] += gross if actual_income.key?(type)
       actual_federal_withheld += fed

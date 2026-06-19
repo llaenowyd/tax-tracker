@@ -9,7 +9,7 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # - 12% on next 37,600 (50,000 - 12,400) = 4,512
     # Total ordinary tax = 1,240 + 4,512 = 5,752
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Employer", type: "W2", gross_amount: 66_100.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Employer", gross_amount: 66_100.0, federal_withholding: 0.0, state_withholding: 0.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")
@@ -28,7 +28,7 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # SECA deduction = 14,129.55 * 0.5 = 7,064.78.
     # AGI = 100,000 - 7,064.78 = 92,935.22.
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Client", type: "1099", gross_amount: 100_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      TenNinetyNineIncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Client", gross_amount: 100_000.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")
@@ -47,8 +47,8 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # Medicare tax = 18,470 * 2.9% = 535.63.
     # Total SECA tax = 756.40 + 535.63 = 1,292.03.
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", type: "W2", gross_amount: 170_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Client", type: "1099", gross_amount: 20_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", gross_amount: 170_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      TenNinetyNineIncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Client", gross_amount: 20_000.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")
@@ -70,8 +70,8 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     #   Specifically, from $23,900 to $49,450 is $25,550.
     #   Since our capital gains ($20,000) fits entirely under the $49,450 limit, the stacked capital gains tax is 0%.
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 5, 1), source: "Employer", type: "W2", gross_amount: 40_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Broker", type: "Qualified Dividend", gross_amount: 20_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 5, 1), source: "Employer", gross_amount: 40_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      QualifiedDividendReceived.new(data: { date: Date.new(2026, 6, 1), source: "Broker", gross_amount: 20_000.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")
@@ -90,8 +90,8 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # Taxable NIIT amount = [10,000, 30,000].min = $10,000.
     # NIIT tax = 10,000 * 3.8% = $380.
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", type: "W2", gross_amount: 220_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Bank", type: "Interest", gross_amount: 10_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", gross_amount: 220_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      InterestReceived.new(data: { date: Date.new(2026, 6, 1), source: "Bank", gross_amount: 10_000.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")
@@ -102,7 +102,7 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
 
   test "applies 10% federal early withdrawal penalty on IRA distribution if checked" do
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Fidelity", type: "IRA Distribution", gross_amount: 5_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      IraDistributionReceived.new(data: { date: Date.new(2026, 6, 1), source: "Fidelity", gross_amount: 5_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
     ]
 
     calc_no_pen = EstimationCalculator2026.new(events: events, ira_penalty: false)
@@ -122,9 +122,9 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # Standard deduction = $2,470.
     # State Taxable = 47,000 - 2,470 = $44,530.
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", type: "W2", gross_amount: 40_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Broker", type: "Capital Gain", gross_amount: 10_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 9, 1), source: "Fidelity", type: "IRA Distribution", gross_amount: 8_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 3, 1), source: "Employer", gross_amount: 40_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      CapitalGainReceived.new(data: { date: Date.new(2026, 6, 1), source: "Broker", gross_amount: 10_000.0 }),
+      IraDistributionReceived.new(data: { date: Date.new(2026, 9, 1), source: "Fidelity", gross_amount: 8_000.0, federal_withholding: 0.0, state_withholding: 0.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single", state_ira_exclusion: true)
@@ -145,9 +145,9 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     # Total annualized income for Q2 = $10,720.
     
     events = [
-      IncomeReceived.new(data: { date: Date.new(2026, 1, 15), source: "Employer", type: "W2", gross_amount: 10_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 2, 20), source: "Bank", type: "Interest", gross_amount: 100.0, federal_withholding: 0.0, state_withholding: 0.0 }),
-      IncomeReceived.new(data: { date: Date.new(2026, 4, 10), source: "Bank", type: "Interest", gross_amount: 200.0, federal_withholding: 0.0, state_withholding: 0.0 })
+      W2IncomeReceived.new(data: { date: Date.new(2026, 1, 15), source: "Employer", gross_amount: 10_000.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      InterestReceived.new(data: { date: Date.new(2026, 2, 20), source: "Bank", gross_amount: 100.0 }),
+      InterestReceived.new(data: { date: Date.new(2026, 4, 10), source: "Bank", gross_amount: 200.0 })
     ]
 
     calc = EstimationCalculator2026.new(events: events, filing_status: "single")

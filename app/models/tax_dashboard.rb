@@ -5,7 +5,7 @@ class TaxDashboard
   def initialize(year: Date.today.year, events: [])
     @year = year
     # Filter events to the given year
-    @events = events.select { |e| e.data[:date].year == year }
+    @events = events.select { |e| e.date.year == year }
   end
 
   # Calculates metrics for YTD and each quarter
@@ -21,7 +21,7 @@ class TaxDashboard
     }
 
     TaxPeriods::QUARTER_MONTHS.each do |quarter_name, month_range|
-      quarter_events = events.select { |e| month_range.cover?(e.data[:date].month) }
+      quarter_events = events.select { |e| month_range.cover?(e.date.month) }
       result[quarter_name] = calculate_period_metrics(quarter_events)
     end
 
@@ -39,10 +39,10 @@ class TaxDashboard
     total_state = 0.0
 
     period_events.each do |event|
-      type = event.data[:type]
-      gross = event.data[:gross_amount] || 0.0
-      federal = event.data[:federal_withholding] || 0.0
-      state = event.data[:state_withholding] || 0.0
+      type = event.type
+      gross = event.gross_amount || 0.0
+      federal = event.federal_withholding || 0.0
+      state = event.state_withholding || 0.0
 
       income_by_type[type] += gross if income_by_type.key?(type)
       total_gross += gross

@@ -33,12 +33,12 @@
         <tbody data-table-sort-target="tbody">
           <% @events.reverse_each do |event| %>
             <tr>
-              <td><%= event.data[:date] %></td>
-              <td><%= event.data[:source] %></td>
-              <td><%= event.data[:type] %></td>
-              <td class="text-right font-semibold"><%= number_to_currency(event.data[:gross_amount], unit: "") %></td>
-              <td class="text-right text-muted"><%= number_to_currency(event.data[:federal_withholding], unit: "") %></td>
-              <td class="text-right text-muted"><%= number_to_currency(event.data[:state_withholding], unit: "") %></td>
+              <td><%= event.date %></td>
+              <td><%= event.source %></td>
+              <td><%= event.type %></td>
+              <td class="text-right font-semibold"><%= number_to_currency(event.gross_amount, unit: "") %></td>
+              <td class="text-right text-muted"><%= number_to_currency(event.federal_withholding, unit: "") %></td>
+              <td class="text-right text-muted"><%= number_to_currency(event.state_withholding, unit: "") %></td>
               <td><small class="text-muted"><%= event.event_id %></small></td>
             </tr>
           <% end %>

@@ -19,7 +19,7 @@ class IncomesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should create income event" do
-    assert_difference -> { Rails.configuration.event_store.read.of_type(IncomeReceived).count }, 1 do
+    assert_difference -> { Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).count }, 1 do
       post incomes_url, params: {
         date: Date.today.to_s,
         source: "Acme Corp",
@@ -35,7 +35,7 @@ class IncomesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should not create invalid income event" do
-    assert_no_difference -> { Rails.configuration.event_store.read.of_type(IncomeReceived).count } do
+    assert_no_difference -> { Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).count } do
       post incomes_url, params: {
         date: Date.today.to_s,
         source: "Acme Corp",
@@ -47,15 +47,15 @@ class IncomesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_match /Invalid type: InvalidType/, flash[:alert]
+    assert_match /Unknown income type: InvalidType/, flash[:alert]
   end
 
   test "should import incomes from csv and truncate existing" do
     Rails.configuration.event_store.publish(
-      IncomeReceived.new(data: { date: Date.today, source: "Old Source", type: "W2", gross_amount: 100.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.today, source: "Old Source", gross_amount: 100.0, federal_withholding: 0.0, state_withholding: 0.0 }),
       stream_name: "Incomes$all"
     )
-    assert_equal 1, Rails.configuration.event_store.read.of_type(IncomeReceived).count
+    assert_equal 1, Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).count
 
     csv_data = <<~CSV
       Date,Source,Type,Gross Amount,Federal Withholding,State Withholding
@@ -70,7 +70,7 @@ class IncomesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to incomes_url
     assert_equal "Income events successfully imported and restored!", flash[:notice]
-    assert_equal 1, Rails.configuration.event_store.read.of_type(IncomeReceived).count
-    assert_equal "Acme Corp", Rails.configuration.event_store.read.of_type(IncomeReceived).to_a.last.data[:source]
+    assert_equal 1, Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).count
+    assert_equal "Acme Corp", Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).to_a.last.source
   end
 end

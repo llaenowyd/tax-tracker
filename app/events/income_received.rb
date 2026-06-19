@@ -9,11 +9,6 @@ class IncomeReceived < RailsEventStore::Event
     "Interest"
   ].freeze
 
-  def initialize(event_id: SecureRandom.uuid, metadata: nil, data: {})
-    validate!(data)
-    super
-  end
-
   def date
     data.fetch(:date)
   end
@@ -23,7 +18,7 @@ class IncomeReceived < RailsEventStore::Event
   end
 
   def type
-    data.fetch(:type)
+    self.class.income_type
   end
 
   def gross_amount
@@ -31,22 +26,44 @@ class IncomeReceived < RailsEventStore::Event
   end
 
   def federal_withholding
-    data.fetch(:federal_withholding)
+    0.0
   end
 
   def state_withholding
-    data.fetch(:state_withholding)
+    0.0
+  end
+
+  def initialize(event_id: SecureRandom.uuid, metadata: nil, data: {})
+    allowed_data = data.slice(*self.class.allowed_keys)
+    validate!(allowed_data)
+    super(event_id: event_id, metadata: metadata, data: allowed_data)
+  end
+
+  def self.allowed_keys
+    [:date, :source, :gross_amount]
+  end
+
+  def self.all_classes
+    [
+      W2IncomeReceived,
+      TenNinetyNineIncomeReceived,
+      OrdinaryDividendReceived,
+      QualifiedDividendReceived,
+      IraDistributionReceived,
+      CapitalGainReceived,
+      InterestReceived
+    ]
+  end
+
+  def self.class_for_type(type)
+    all_classes.find { |klass| klass.income_type == type } || raise(ArgumentError, "Unknown income type: #{type}")
   end
 
   private
 
   def validate!(data)
-    required_keys = [:date, :source, :type, :gross_amount, :federal_withholding, :state_withholding]
-    missing = required_keys - data.keys
+    required = self.class.allowed_keys
+    missing = required - data.keys
     raise ArgumentError, "Missing required data keys: #{missing.join(', ')}" if missing.any?
-
-    unless INCOME_TYPES.include?(data[:type])
-      raise ArgumentError, "Invalid type: #{data[:type]}. Must be one of: #{INCOME_TYPES.join(', ')}"
-    end
   end
 end

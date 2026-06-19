@@ -1,4 +1,4 @@
-<h1>Receipt</h1>
+<h1>Record New Income</h1>
 
 <%= form_with url: incomes_path, method: :post, local: true do |form| %>
   <div style="margin-bottom: 1em;">
@@ -13,7 +13,7 @@
 
   <div style="margin-bottom: 1em;">
     <%= form.label :type, "Income Type" %><br>
-    <%= form.select :type, IncomeReceived::INCOME_TYPES, prompt: "Select a Type", required: true %>
+    <%= form.select :type, IncomeReceived::INCOME_TYPES, { prompt: "Select a Type" }, { id: "income-type-select", required: true } %>
   </div>
 
   <div style="margin-bottom: 1em;">
@@ -21,18 +21,44 @@
     <%= form.number_field :gross_amount, step: 0.01, required: true %>
   </div>
 
-  <div style="margin-bottom: 1em;">
+  <div id="federal-withholding-container" style="margin-bottom: 1em;">
     <%= form.label :federal_withholding, "Federal Withholding ($)" %><br>
-    <%= form.number_field :federal_withholding, step: 0.01, required: true, value: "0.00" %>
+    <%= form.number_field :federal_withholding, id: "federal-withholding-input", step: 0.01, required: true, value: "0.00" %>
   </div>
 
-  <div style="margin-bottom: 1em;">
+  <div id="state-withholding-container" style="margin-bottom: 1em;">
     <%= form.label :state_withholding, "State Withholding ($)" %><br>
-    <%= form.number_field :state_withholding, step: 0.01, required: true, value: "0.00" %>
+    <%= form.number_field :state_withholding, id: "state-withholding-input", step: 0.01, required: true, value: "0.00" %>
   </div>
 
   <div>
-    <%= form.submit "Record Income" %>
-    <%= link_to "Cancel", incomes_path %>
+    <%= form.submit "Record Income", class: "btn-primary" %>
+    <%= link_to "Cancel", incomes_path, class: "btn-secondary" %>
   </div>
 <% end %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const typeSelect = document.getElementById("income-type-select");
+    const fedContainer = document.getElementById("federal-withholding-container");
+    const stateContainer = document.getElementById("state-withholding-container");
+    const fedInput = document.getElementById("federal-withholding-input");
+    const stateInput = document.getElementById("state-withholding-input");
+
+    function toggleWithholding() {
+      const selectedType = typeSelect.value;
+      if (selectedType === "W2" || selectedType === "IRA Distribution") {
+        fedContainer.style.display = "block";
+        stateContainer.style.display = "block";
+      } else {
+        fedContainer.style.display = "none";
+        stateContainer.style.display = "none";
+        fedInput.value = "0.00";
+        stateInput.value = "0.00";
+      }
+    }
+
+    typeSelect.addEventListener("change", toggleWithholding);
+    toggleWithholding(); // Initial run on load
+  });
+</script>

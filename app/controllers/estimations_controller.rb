@@ -1,6 +1,6 @@
 class EstimationsController < ApplicationController
   def show
-    events = Rails.configuration.event_store.read.of_type(IncomeReceived).to_a
+    events = Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).to_a
     
     @filing_status = params[:filing_status] == "joint" ? "joint" : "single"
     @ira_penalty = params[:ira_penalty] == "1"

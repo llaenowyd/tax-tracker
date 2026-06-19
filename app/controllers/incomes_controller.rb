@@ -1,7 +1,6 @@
 class IncomesController < ApplicationController
   def index
-    # Fetch all IncomeReceived events and sort them chronologically by date
-    @events = Rails.configuration.event_store.read.of_type(IncomeReceived).to_a.sort_by { |event| event.data[:date] }
+    @events = Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).to_a.sort_by { |event| event.date }
 
     respond_to do |format|
       format.html
@@ -25,7 +24,7 @@ class IncomesController < ApplicationController
       state_withholding: params[:state_withholding].to_f
     }
 
-    event = IncomeReceived.new(data: payload)
+    event = IncomeReceived.class_for_type(payload[:type]).new(data: payload)
     
     # Publish the event
     Rails.configuration.event_store.publish(event, stream_name: "Incomes$all")
@@ -50,7 +49,8 @@ class IncomesController < ApplicationController
     ActiveRecord::Base.transaction do
       # Truncate existing income events directly to act as a clean restore.
       ActiveRecord::Base.connection.execute("DELETE FROM event_store_events_in_streams WHERE stream = 'Incomes$all'")
-      ActiveRecord::Base.connection.execute("DELETE FROM event_store_events WHERE event_type = 'IncomeReceived'")
+      class_names = (IncomeReceived.all_classes.map(&:name) + ["IncomeReceived"]).map { |name| "'#{name}'" }.join(", ")
+      ActiveRecord::Base.connection.execute("DELETE FROM event_store_events WHERE event_type IN (#{class_names})")
 
       # Parse the CSV file and publish events.
       # The export used reverse_each, so we reverse the rows again to maintain original chronological insertion order.
@@ -65,7 +65,7 @@ class IncomesController < ApplicationController
           federal_withholding: row["Federal Withholding"].to_f,
           state_withholding: row["State Withholding"].to_f
         }
-        event = IncomeReceived.new(data: payload)
+        event = IncomeReceived.class_for_type(payload[:type]).new(data: payload)
         Rails.configuration.event_store.publish(event, stream_name: "Incomes$all")
       end
     end
@@ -83,12 +83,12 @@ class IncomesController < ApplicationController
       csv << ["Date", "Source", "Type", "Gross Amount", "Federal Withholding", "State Withholding"]
       events.reverse_each do |event|
         csv << [
-          event.data[:date],
-          event.data[:source],
-          event.data[:type],
-          event.data[:gross_amount],
-          event.data[:federal_withholding],
-          event.data[:state_withholding]
+          event.date,
+          event.source,
+          event.type,
+          event.gross_amount,
+          event.federal_withholding,
+          event.state_withholding
         ]
       end
     end
