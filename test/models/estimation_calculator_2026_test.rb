@@ -163,4 +163,49 @@ class EstimationCalculator2026Test < ActiveSupport::TestCase
     assert_equal 0.0, quarters["Q2"][:actual_income]["W2"]
     assert_equal 200.0, quarters["Q2"][:actual_income]["Interest"]
   end
+
+  test "projects W2 income using configured biweekly IncomeSource" do
+    IncomeSource.create!(name: "Biweekly Employer", periodicity: "biweekly", start_date: Date.new(2026, 1, 1), end_date: Date.new(2026, 12, 31))
+    
+    events = [
+      W2IncomeReceived.new(data: { date: Date.new(2026, 1, 10), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.new(2026, 1, 24), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.new(2026, 2, 7), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.new(2026, 2, 21), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.new(2026, 3, 7), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 }),
+      W2IncomeReceived.new(data: { date: Date.new(2026, 3, 21), source: "Biweekly Employer", gross_amount: 2500.0, federal_withholding: 0.0, state_withholding: 0.0 })
+    ]
+
+    calc = EstimationCalculator2026.new(events: events, filing_status: "single")
+    quarters = calc.calculate_quarters
+
+    assert_equal 65_000.0, quarters["Q1"][:annualized_total_income]
+  end
+
+  test "projects 1099 income using configured monthly IncomeSource" do
+    IncomeSource.create!(name: "Monthly Client", periodicity: "monthly", start_date: Date.new(2026, 6, 1), end_date: Date.new(2026, 12, 31))
+    
+    events = [
+      TenNinetyNineIncomeReceived.new(data: { date: Date.new(2026, 6, 15), source: "Monthly Client", gross_amount: 5000.0 })
+    ]
+
+    calc = EstimationCalculator2026.new(events: events, filing_status: "single")
+    quarters = calc.calculate_quarters
+
+    assert_equal 35_000.0, quarters["Q3"][:annualized_total_income]
+  end
+
+  test "distributes estimated income proportionally for multi-type configured source" do
+    IncomeSource.create!(name: "Fidelity Broker", periodicity: "monthly", start_date: Date.new(2026, 1, 1), end_date: Date.new(2026, 12, 31))
+    
+    events = [
+      OrdinaryDividendReceived.new(data: { date: Date.new(2026, 1, 15), source: "Fidelity Broker", gross_amount: 200.0 }),
+      InterestReceived.new(data: { date: Date.new(2026, 2, 15), source: "Fidelity Broker", gross_amount: 100.0 })
+    ]
+
+    calc = EstimationCalculator2026.new(events: events, filing_status: "single")
+    quarters = calc.calculate_quarters
+
+    assert_equal 1800.0, quarters["Q1"][:annualized_total_income]
+  end
 end

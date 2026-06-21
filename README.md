@@ -1,29 +1,21 @@
-# README
+# Tax Tracker
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+This is an application to track US taxes for 2026 beginning in the middle of the year.
 
-Things you may want to cover:
+- Income received events
+- Income source configuration
+- Quarterly taxes due estimation given income received and configured periodicity
+- State taxes estimated according to rules in Arkansas
 
-- Ruby version
+### TBD
 
-- System dependencies
+- 10% early IRA withdrawal penalty as an attribute of the distribution event
+- Estimate income based on previous year's income events if they exist
 
-- Configuration
-
-- Database creation
-
-- Database initialization
-
-- How to run the test suite
-
-- Services (job queues, cache servers, search engines, etc.)
-
-- Deployment instructions
-
-- ...
+### Instructions
 
 ```
 bundle install
+rails test
 rails server
 ```

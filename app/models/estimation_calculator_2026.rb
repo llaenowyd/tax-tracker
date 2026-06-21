@@ -198,14 +198,39 @@ class EstimationCalculator2026
     total_actual_income = actual_income.values.sum
 
     # 2. Annualize the income to compute annual tax liability
-    # Extrapolate only interest and dividends
-    annualized_income = {}
-    actual_income.each do |type, actual_amount|
-      annualized_income[type] = if extrapolated_type?(type)
-                                  actual_amount * multiplier
-                                else
-                                  actual_amount
-                                end
+    # Use database-configured IncomeSource estimation if available, otherwise fall back to old type-based extrapolation.
+    annualized_income = Hash.new(0.0)
+    IncomeReceived::INCOME_TYPES.each { |t| annualized_income[t] = 0.0 }
+
+    events_by_source = period_events.group_by(&:source)
+
+    events_by_source.each do |source_name, source_events|
+      income_source = IncomeSource.find_by(name: source_name)
+
+      if income_source
+        est = income_source.yearly_estimation(source_events, year: 2026)
+        estimated_yearly_income = est[:estimated_yearly_income]
+
+        actual_by_type = source_events.group_by(&:type).transform_values { |evs| evs.sum(&:gross_amount) }
+        total_actual_source = actual_by_type.values.sum
+
+        if total_actual_source > 0
+          actual_by_type.each do |type, actual_amount|
+            proportion = actual_amount / total_actual_source
+            annualized_income[type] += estimated_yearly_income * proportion
+          end
+        end
+      else
+        source_events.each do |e|
+          type = e.type
+          gross = e.gross_amount || 0.0
+          if extrapolated_type?(type)
+            annualized_income[type] += gross * multiplier
+          else
+            annualized_income[type] += gross
+          end
+        end
+      end
     end
     
     # 3. Calculate Federal Taxes (Annualized)
