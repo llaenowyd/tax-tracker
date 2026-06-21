@@ -1,8 +1,14 @@
 class IncomeSourcesController < ApplicationController
-  before_action :set_income_source, only: [:edit, :update, :destroy]
+  before_action :set_income_source, only: [:show, :edit, :update, :destroy]
 
   def index
     @income_sources = IncomeSource.all.order(:name)
+  end
+
+  def show
+    @all_events = Rails.configuration.event_store.read.of_type(IncomeReceived.all_classes).to_a
+    @source_events = @all_events.select { |e| e.source == @income_source.name }.sort_by(&:date)
+    @estimation = @income_source.yearly_estimation(@all_events, year: 2026)
   end
 
   def new

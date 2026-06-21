@@ -9,7 +9,7 @@ class IncomesController < ApplicationController
   end
 
   def new
-    # Just render the form
+    @source = params[:source]
   end
 
   def create

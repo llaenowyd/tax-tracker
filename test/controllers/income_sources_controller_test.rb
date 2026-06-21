@@ -114,4 +114,20 @@ class IncomeSourcesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to income_sources_url
   end
+
+  test "should show income source details and estimation" do
+    event = TenNinetyNineIncomeReceived.new(data: { date: Date.new(2026, 6, 1), source: "Standard Source", gross_amount: 5000.0 })
+    Rails.configuration.event_store.publish(event, stream_name: "Incomes$all")
+
+    get income_source_url(@income_source)
+    assert_response :success
+    assert_select "h1", text: "Standard Source"
+    # biweekly source Standard Source (Jan 1 - Dec 31, 2026) active full year (365 days).
+    # expected_occurrences = 26.
+    # 1 event of $5,000 received => average $5,000.
+    # Projected future = 25.
+    # Estimated: 5000 + 25 * 5000 = $130,000.
+    assert_select ".card-value", text: "$130,000.00"
+    assert_select "td", text: "$5,000.00"
+  end
 end

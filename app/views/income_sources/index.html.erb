@@ -24,7 +24,7 @@
         <tbody>
           <% @income_sources.each do |source| %>
             <tr>
-              <td class="font-semibold"><%= source.name %></td>
+              <td class="font-semibold"><%= link_to source.name, income_source_path(source) %></td>
               <td>
                 <span class="periodicity-badge periodicity-<%= source.periodicity %>">
                   <%= source.periodicity.titleize %>

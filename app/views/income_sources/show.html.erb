@@ -1,0 +1,148 @@
+<div class="dashboard-header header-actions">
+  <div>
+    <%= link_to "⬅️ Back to Sources", income_sources_path, class: "btn-secondary", style: "margin-bottom: 1rem; display: inline-block;" %>
+    <h1><%= @income_source.name %></h1>
+    <p class="subtitle">
+      <span class="periodicity-badge periodicity-<%= @income_source.periodicity %>">
+        <%= @income_source.periodicity.titleize %>
+      </span>
+      <% if @income_source.start_date || @income_source.end_date %>
+        Active: <%= @income_source.start_date || "Anytime" %> to <%= @income_source.end_date || "Present" %>
+      <% else %>
+        Active: Full Year
+      <% end %>
+    </p>
+  </div>
+  <div class="action-buttons-group">
+    <%= link_to "✏️ Edit Source", edit_income_source_path(@income_source), class: "btn-secondary" %>
+    <%= button_to "🗑️ Delete", income_source_path(@income_source), method: :delete, data: { confirm: "Are you sure you want to delete this income source?" }, class: "btn-secondary btn-danger-action" %>
+  </div>
+</div>
+
+<%
+  actual_income = @estimation[:actual_income]
+  actual_count = @estimation[:actual_count]
+  active_days = @estimation[:active_days]
+  fraction_of_year = @estimation[:fraction_of_year]
+  standard_occurrences = @estimation[:standard_occurrences]
+  expected_occurrences = @estimation[:expected_occurrences]
+  average_amount = @estimation[:average_amount]
+  projected_future_occurrences = @estimation[:projected_future_occurrences]
+  projected_future_income = @estimation[:projected_future_income]
+  events_per_period = @estimation[:events_per_period]
+%>
+
+<div class="summary-cards">
+  <div class="card card-income">
+    <div class="card-title">Estimated 2026 Income</div>
+    <div class="card-value"><%= number_to_currency(@estimation[:estimated_yearly_income]) %></div>
+    <div class="card-footer">
+      <%= @income_source.periodicity.titleize %> Projection
+    </div>
+  </div>
+
+  <div class="card card-tax-fed">
+    <div class="card-title">Actual YTD Gross</div>
+    <div class="card-value"><%= number_to_currency(actual_income) %></div>
+    <div class="card-footer">
+      From <%= pluralize(actual_count, "payment") %> in 2026
+    </div>
+  </div>
+
+  <div class="card card-tax-state">
+    <div class="card-title">Projected Future</div>
+    <div class="card-value"><%= number_to_currency(projected_future_income) %></div>
+    <div class="card-footer">
+      <%= pluralize(projected_future_occurrences, "expected payment") %> remaining
+    </div>
+  </div>
+</div>
+
+<div class="metrics-section" style="margin-bottom: 2.5rem;">
+  <h2>Yearly Estimation Breakdown (2026)</h2>
+  <div class="table-responsive">
+    <table class="dashboard-table">
+      <tbody>
+        <tr>
+          <td class="font-semibold" style="width: 250px;">Periodicity Mode</td>
+          <td><%= @income_source.periodicity.titleize %> (<%= standard_occurrences %> standard occurrences / year)</td>
+        </tr>
+        <tr>
+          <td class="font-semibold">Active Days in 2026</td>
+          <td><%= active_days %> days (<%= (fraction_of_year * 100).round(1) %>% of calendar year)</td>
+        </tr>
+        <% if actual_count > 0 && (events_per_period < 0.95 || events_per_period > 1.05) %>
+          <tr>
+            <td class="font-semibold">Inferred Events per Period</td>
+            <td><%= events_per_period.round(2) %> (frequency of actual logs)</td>
+          </tr>
+        <% end %>
+        <tr>
+          <td class="font-semibold">Expected Occurrences in Range</td>
+          <td><%= expected_occurrences %></td>
+        </tr>
+        <tr>
+          <td class="font-semibold">Actual Payments Logged</td>
+          <td><%= actual_count %></td>
+        </tr>
+        <tr>
+          <td class="font-semibold">Average Gross Per Payment</td>
+          <td><%= number_to_currency(average_amount) %></td>
+        </tr>
+        <tr>
+          <td class="font-semibold">Calculation Formula</td>
+          <td class="text-muted">
+            <% if @income_source.periodicity == "ad_hoc" %>
+              Ad-Hoc: actual payments are summed without projecting future periods.
+            <% elsif actual_count == 0 %>
+              No payments recorded yet. Unable to project average income.
+            <% else %>
+              Actual Received (<%= number_to_currency(actual_income) %>) + 
+              [Expected Occurrences (<%= expected_occurrences %>) - Actual (<%= actual_count %>)] × 
+              Average Gross (<%= number_to_currency(average_amount) %>)
+            <% end %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="metrics-section">
+  <div class="header-actions" style="margin-bottom: 1.5rem;">
+    <h2>Recorded Income Events</h2>
+    <%= link_to "➕ Record Income", new_income_path(source: @income_source.name), class: "btn-primary" %>
+  </div>
+
+  <% if @source_events.any? %>
+    <div class="table-responsive">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th class="text-right">Gross Amount</th>
+            <th class="text-right">Federal Withholding</th>
+            <th class="text-right">State Withholding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @source_events.each do |event| %>
+            <tr>
+              <td><%= event.date.strftime("%Y-%m-%d") %></td>
+              <td><%= event.type %></td>
+              <td class="text-right font-semibold text-success"><%= number_to_currency(event.gross_amount) %></td>
+              <td class="text-right"><%= number_to_currency(event.federal_withholding) %></td>
+              <td class="text-right"><%= number_to_currency(event.state_withholding) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 2.5rem 1.5rem; color: #64748b; background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+      <p style="margin: 0 0 1rem 0; font-size: 1rem;">No income events recorded for this source yet.</p>
+      <%= link_to "➕ Record First Income Event", new_income_path(source: @income_source.name), class: "btn-primary" %>
+    </div>
+  <% end %>
+</div>
