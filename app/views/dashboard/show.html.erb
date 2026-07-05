@@ -1,7 +1,18 @@
 <div class="dashboard-container">
-  <div class="dashboard-header">
-    <h1>Tax Dashboard (<%= @year %>)</h1>
-    <p class="subtitle">Overview of income and taxes paid for the current tax year.</p>
+  <div class="dashboard-header header-actions">
+    <div>
+      <h1>Tax Dashboard (<%= @year %>)</h1>
+      <p class="subtitle">Overview of income and taxes paid for the current tax year.</p>
+    </div>
+    <div class="action-buttons-group">
+      <%= link_to "📤 Export JSON", backup_path(format: :json), class: "btn-success" %>
+      <%= form_with url: backup_path, multipart: true, class: "inline-form" do |f| %>
+        <label class="btn-secondary file-upload-label">
+          📥 Import JSON
+          <%= f.file_field :file, accept: "application/json", class: "hidden-file-input", onchange: "this.form.submit()" %>
+        </label>
+      <% end %>
+    </div>
   </div>
 
   <% ytd = @metrics["YTD"] %>

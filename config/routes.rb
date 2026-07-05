@@ -9,11 +9,8 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  resources :incomes, only: [:new, :create, :index] do
-    collection do
-      post :import
-    end
-  end
+  resources :incomes, only: [:new, :create, :index]
+  resource :backup, only: [:show, :create]
 
   resources :income_sources, constraints: { id: /[^\/]+/ }
 

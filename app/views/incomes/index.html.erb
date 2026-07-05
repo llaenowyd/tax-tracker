@@ -1,17 +1,10 @@
 <div class="dashboard-header header-actions">
   <div>
     <h1>Income</h1>
-    <p class="subtitle">Overview and management of your recorded income streams.</p>
+    <p class="subtitle">Received</p>
   </div>
   <div class="action-buttons-group">
     <%= link_to "➕ Receipt", new_income_path, class: "btn-primary" %>
-    <%= link_to "📤 Export CSV", incomes_path(format: :csv), class: "btn-success" %>
-    <%= form_with url: import_incomes_path, multipart: true, class: "inline-form" do |f| %>
-      <label class="btn-secondary file-upload-label">
-        📥 Import CSV
-        <%= f.file_field :file, accept: "text/csv", class: "hidden-file-input", onchange: "this.form.submit()" %>
-      </label>
-    <% end %>
   </div>
 </div>
 
